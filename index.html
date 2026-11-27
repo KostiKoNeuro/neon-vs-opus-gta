@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ru" data-lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon vs Opus: своя GTA</title>
+<meta name="description" content="Gemini 4 Neon и Claude Opus 5.5 с нуля построили 3D-город в браузере и превратили его в свою GTA. Играйте в обе игры и в каждый из шести этапов.">
+<meta property="og:title" content="Neon vs Opus: две нейросети сделали свою GTA">
+<meta property="og:description" content="Шесть этапов, один промпт на этап, без подсказок. Играйте прямо в браузере.">
+<meta property="og:image" content="media/opus-title.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Pacifico&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0b0910;
+  --paper: #f6efe3;
+  --muted: #b9adc4;
+  --sun1: #ff4f6e;
+  --sun2: #ff9a3c;
+  --sun3: #ffd34d;
+  --night: #1a1030;
+  --night2: #2a1747;
+  --neon: #33d6ff;
+  --opus: #ff8a4c;
+  --cash: #6fdc5a;
+  --line: rgba(246, 239, 227, .14);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font: 16px/1.55 "Rubik", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+html[data-lang="ru"] [lang="en"], html[data-lang="en"] [lang="ru"] { display: none !important; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+.big { font-family: "Oswald", Impact, sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: .95; }
+.script { font-family: "Pacifico", cursive; font-weight: 400; text-transform: none; }
+.outline { color: var(--paper); text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 6px 18px rgba(0,0,0,.5); }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 10; background: rgba(11,9,16,.86); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 54px; }
+.bar .logo { font-size: 20px; }
+.bar .logo b { color: var(--neon); } .bar .logo i { font-style: normal; color: var(--opus); }
+.bar nav { display: flex; gap: 18px; font-size: 14px; }
+.bar nav a { text-decoration: none; opacity: .8; } .bar nav a:hover { opacity: 1; }
+.lang { display: flex; border: 2px solid var(--paper); border-radius: 4px; overflow: hidden; }
+.lang button { background: none; border: 0; color: var(--paper); font: 700 13px "Oswald", sans-serif; padding: 4px 10px; cursor: pointer; }
+.lang button.on { background: var(--paper); color: var(--ink); }
+@media (max-width: 760px) { .bar nav { display: none; } }
+
+/* hero */
+.hero { position: relative; padding: 48px 0 64px; background:
+  radial-gradient(120% 70% at 50% 0%, rgba(255,211,77,.35), transparent 60%),
+  linear-gradient(180deg, var(--sun1) 0%, var(--sun2) 26%, var(--night2) 62%, var(--ink) 100%); overflow: hidden; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 120px; background: linear-gradient(transparent, var(--ink)); pointer-events: none; }
+.kicker { display: inline-block; background: #000; color: var(--sun3); font: 700 13px "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 6px 12px; transform: rotate(-2deg); }
+.hero h1 { margin: 18px 0 6px; font-size: clamp(56px, 11vw, 150px); }
+.hero h1 .vs { font-size: .42em; vertical-align: middle; color: var(--sun3); margin: 0 .12em; }
+.hero h1 .n { color: var(--neon); } .hero h1 .o { color: var(--opus); }
+.hero .tag { font-size: clamp(26px, 4.4vw, 46px); color: var(--sun3); margin: 0 0 14px; text-shadow: 3px 3px 0 #000; transform: rotate(-3deg); display: inline-block; }
+.hero p.lead { max-width: 640px; font-size: 18px; margin: 0 0 26px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.panels { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 34px; }
+.panel { position: relative; border: 6px solid #000; box-shadow: 10px 10px 0 #000; background: #000; text-decoration: none; }
+.panel:nth-child(1) { transform: rotate(-2.2deg); } .panel:nth-child(2) { transform: rotate(1.8deg) translateY(18px); }
+.panel img { width: 100%; aspect-ratio: 16/9; object-fit: cover; transition: transform .25s; }
+.panel:hover img { transform: scale(1.03); }
+.panel .cap { position: absolute; left: -6px; bottom: 16px; background: #000; padding: 6px 14px 8px; }
+.panel .cap .big { font-size: 26px; }
+.panel .cap small { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.panel.n .cap .big { color: var(--neon); } .panel.o .cap .big { color: var(--opus); }
+@media (max-width: 760px) { .panels { grid-template-columns: 1fr; gap: 26px; } .panel:nth-child(2) { transform: rotate(1.5deg); } }
+
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; font: 700 17px "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .04em; text-decoration: none; border: 3px solid #000; box-shadow: 5px 5px 0 #000; transition: transform .12s, box-shadow .12s; cursor: pointer; }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #000; }
+.btn.n { background: var(--neon); color: #001b26; } .btn.o { background: var(--opus); color: #2a0d00; }
+.btn.y { background: var(--sun3); color: #241500; } .btn.d { background: #17121f; color: var(--paper); border-color: var(--paper); box-shadow: 5px 5px 0 rgba(246,239,227,.25); }
+
+section { padding: 72px 0; }
+.sec-title { font-size: clamp(36px, 6vw, 64px); margin: 0 0 8px; }
+.sec-sub { color: var(--muted); max-width: 720px; margin: 0 0 34px; }
+
+/* game dossiers */
+.dossier { display: grid; grid-template-columns: 1.05fr 1fr; gap: 34px; align-items: start; margin-bottom: 80px; }
+.dossier.rev .shots { order: 2; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.shots img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border: 4px solid #000; box-shadow: 6px 6px 0 #000; }
+.shots img:first-child { grid-column: 1 / -1; }
+.who { font: 700 13px "Oswald", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.dossier.n .who { color: var(--neon); } .dossier.o .who { color: var(--opus); }
+.dossier h3 { font-size: clamp(40px, 6vw, 66px); margin: 6px 0 4px; }
+.dossier h3 .script { display: block; font-size: .42em; color: var(--sun3); margin-top: 6px; text-shadow: 2px 2px 0 #000; }
+.stars { color: var(--sun3); letter-spacing: 3px; font-size: 20px; margin: 8px 0 14px; }
+.stars span { color: rgba(246,239,227,.2); }
+.dossier p { margin: 0 0 14px; }
+.feats { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 6px; }
+.feats li { padding-left: 22px; position: relative; } .feats li::before { content: "★"; position: absolute; left: 0; color: var(--sun3); }
+details.keys { margin-top: 18px; border: 2px solid var(--line); border-radius: 6px; padding: 10px 14px; }
+details.keys summary { cursor: pointer; font: 700 15px "Oswald", sans-serif; text-transform: uppercase; letter-spacing: .05em; }
+.kgrid { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin-top: 12px; font-size: 14px; }
+kbd { display: inline-block; min-width: 22px; padding: 1px 7px; border: 1px solid rgba(246,239,227,.4); border-bottom-width: 3px; border-radius: 4px; font: 600 12px/1.6 "Rubik", sans-serif; text-align: center; background: rgba(255,255,255,.05); white-space: nowrap; }
+@media (max-width: 860px) { .dossier { grid-template-columns: 1fr; } .dossier.rev .shots { order: 0; } }
+
+/* stages */
+.stages-band { background: linear-gradient(180deg, var(--ink), var(--night) 30%, var(--night) 70%, var(--ink)); }
+.stage-list { display: grid; gap: 12px; }
+.stage { display: grid; grid-template-columns: 70px 1.6fr 1fr 1fr; gap: 14px; align-items: center; background: rgba(0,0,0,.35); border: 2px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.stage .num { font-size: 46px; color: var(--sun3); text-shadow: 3px 3px 0 #000; }
+.stage h4 { margin: 0; font: 700 22px "Oswald", sans-serif; text-transform: uppercase; }
+.stage .what { font-size: 14px; color: var(--muted); }
+.stage .what a { color: var(--sun3); }
+.play { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 6px; text-decoration: none; border: 2px solid; font-size: 14px; }
+.play b { font: 700 16px "Oswald", sans-serif; text-transform: uppercase; }
+.play span { opacity: .85; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.play.n { border-color: var(--neon); } .play.n b { color: var(--neon); }
+.play.o { border-color: var(--opus); } .play.o b { color: var(--opus); }
+.play:hover { background: rgba(255,255,255,.06); }
+.note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 860px) { .stage { grid-template-columns: 56px 1fr; } .stage .play { grid-column: span 1; } .stage .play.n { grid-column: 1 / -1; } .stage .play.o { grid-column: 1 / -1; } .stage .num { font-size: 38px; } }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stat { background: #000; border: 3px solid #000; box-shadow: 6px 6px 0 rgba(255,154,60,.55); padding: 18px; }
+.stat .v { font-size: 40px; } .stat .v.cash { color: var(--cash); }
+.stat .l { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.stat .v .n { color: var(--neon); } .stat .v .o { color: var(--opus); } .stat .v .sl { color: var(--muted); font-size: .6em; }
+@media (max-width: 860px) { .stats { grid-template-columns: 1fr 1fr; } }
+
+/* score / spoiler */
+.score-box { position: relative; border: 6px solid #000; box-shadow: 10px 10px 0 #000; background: linear-gradient(135deg, #2a1747, #120b1d); padding: 28px; }
+.score-box .veil { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; text-align: center; background: repeating-linear-gradient(135deg, #17101f 0 18px, #1d1428 18px 36px); padding: 20px; }
+.score-box.open .veil { display: none; }
+.veil .big { font-size: clamp(30px, 5vw, 48px); color: var(--sun3); margin-bottom: 8px; }
+.veil p { margin: 0 0 18px; color: var(--muted); }
+.rounds { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.round h5 { margin: 0 0 10px; font: 700 18px "Oswald", sans-serif; text-transform: uppercase; color: var(--muted); letter-spacing: .06em; }
+.row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.row .w { font: 700 16px "Oswald", sans-serif; text-transform: uppercase; }
+.row .w.n { color: var(--neon); } .row .w.o { color: var(--opus); }
+.total { text-align: center; margin-top: 26px; }
+.total .big { font-size: clamp(54px, 9vw, 96px); }
+.passed { display: inline-block; margin-top: 16px; font: 700 clamp(22px, 3.6vw, 34px) "Oswald", sans-serif; text-transform: uppercase; color: var(--sun3); text-shadow: 3px 3px 0 #000; }
+@media (max-width: 760px) { .rounds { grid-template-columns: 1fr; } }
+
+footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
+footer .btns { margin-bottom: 22px; }
+footer p { margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="logo big"><b>Neon</b> vs <i>Opus</i></div>
+    <nav>
+      <a href="#games"><span lang="ru">Игры</span><span lang="en">Games</span></a>
+      <a href="#stages"><span lang="ru">6 этапов</span><span lang="en">6 stages</span></a>
+      <a href="#score"><span lang="ru">Счёт</span><span lang="en">Score</span></a>
+      <a href="https://github.com/KostiKoNeuro/neon-vs-opus-gta/tree/main/prompts"><span lang="ru">Промпты</span><span lang="en">Prompts</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set="ru" class="on">RU</button><button type="button" data-set="en">EN</button>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker"><span lang="ru">Ботанутый Костя · спецвыпуск в двух частях</span><span lang="en">Botanutyi Kostya · a two-part special</span></span>
+    <h1 class="big outline"><span class="n">Neon</span><span class="vs">vs</span><span class="o">Opus</span></h1>
+    <div class="tag script"><span lang="ru">Своя GTA с нуля</span><span lang="en">A GTA of their own</span></div>
+    <p class="lead">
+      <span lang="ru">Gemini 4 Neon и Claude Opus 5.5 получили одну задачу на шесть этапов: построить с нуля 3D-город в браузере, оживить его, превратить в криминальную игру, починить по жалобам игрока и снять трейлер. Один промпт на этап, без подсказок, и каждая тащит свой проект до конца.</span>
+      <span lang="en">Gemini 4 Neon and Claude Opus 5.5 got the same six-stage job: build a 3D city in the browser from scratch, bring it to life, turn it into a crime game, patch it after a player's complaints and cut a trailer. One prompt per stage, no hints, and each model keeps building on its own project.</span>
+    </p>
+    <div class="btns">
+      <a class="btn n" href="06-trailer/neon/">▶ <span lang="ru">Играть: Neon</span><span lang="en">Play: Neon</span></a>
+      <a class="btn o" href="06-trailer/opus/">▶ <span lang="ru">Играть: Opus</span><span lang="en">Play: Opus</span></a>
+      <a class="btn d" href="https://youtu.be/JVoZYqQu85Y" target="_blank" rel="noopener">🎬 <span lang="ru">Часть 1 на YouTube</span><span lang="en">Part 1 on YouTube (RU)</span></a>
+    </div>
+    <div class="panels">
+      <a class="panel n" href="06-trailer/neon/"><img src="media/neon-bridge.jpg" alt="Solmara: night bridge with the lighthouse"><div class="cap"><small>Gemini 4 Neon</small><div class="big">Solmara</div></div></a>
+      <a class="panel o" href="06-trailer/opus/"><img src="media/opus-title.jpg" alt="Last Light: title screen over the red bridge at sunset"><div class="cap"><small>Claude Opus 5.5</small><div class="big">Last Light</div></div></a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="games">
+  <div class="wrap">
+    <h2 class="sec-title big outline"><span lang="ru">Две игры</span><span lang="en">Two games</span></h2>
+    <p class="sec-sub"><span lang="ru">Финальные версии после шестого этапа. Нужен компьютер с клавиатурой и мышью: на телефоне не поиграть. Язык в игре переключается (EN / РУС).</span><span lang="en">Final versions after stage 6. You need a computer with a keyboard and mouse; phones won't do. Both games switch between English and Russian.</span></p>
+
+    <article class="dossier n">
+      <div class="shots">
+        <img src="media/neon-chase.jpg" alt="Neon: vault heist with the police" loading="lazy">
+        <img src="media/neon-docks.jpg" alt="Neon: the docks at dusk" loading="lazy">
+        <img src="media/neon-bus.jpg" alt="Neon: a bus at 230 km/h in free mode" loading="lazy">
+      </div>
+      <div>
+        <div class="who">Gemini 4 Neon</div>
+        <h3 class="big outline">Solmara<span class="script">Sun &amp; Sirens</span></h3>
+        <p><span lang="ru">Солнечный средиземноморский город с портом, каналом, пляжем и маяком. Пять миссий синдиката: от перехвата седана до взлома хранилища с погоней на четыре звезды.</span><span lang="en">A sunny Mediterranean harbour city with docks, a canal, a beach and a lighthouse. Five syndicate jobs, from intercepting a sedan to a vault heist with a four-star chase.</span></p>
+        <ul class="feats">
+          <li><span lang="ru">Свободный режим: гараж «вызвать любую машину», трамплины, гидравлика, низкая гравитация</span><span lang="en">Free mode: spawn any car, stunt ramps, hydraulics, low gravity</span></li>
+          <li><span lang="ru">Трейлер 66 секунд прямо в движке игры</span><span lang="en">A 66-second trailer played live in the game engine</span></li>
+          <li><span lang="ru">Смена времени суток, карта с точкой маршрута</span><span lang="en">Time of day on a key, a full map with waypoints</span></li>
+        </ul>
+        <div class="btns">
+          <a class="btn n" href="06-trailer/neon/">▶ <span lang="ru">Играть</span><span lang="en">Play</span></a>
+          <a class="btn d" href="06-trailer/neon/?trailer=1">🎞 <span lang="ru">Трейлер</span><span lang="en">Trailer</span></a>
+        </div>
+        <details class="keys">
+          <summary><span lang="ru">Управление</span><span lang="en">Controls</span></summary>
+          <div class="kgrid">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span lang="ru">ходить / ехать</span><span lang="en">walk / drive</span>
+            <span><kbd>F</kbd></span><span lang="ru">угнать машину / выйти</span><span lang="en">steal a car / get out</span>
+            <span><kbd>Shift</kbd></span><span lang="ru">бег / нитро</span><span lang="en">sprint / nitro</span>
+            <span><kbd>Space</kbd></span><span lang="ru">прыжок / ручник</span><span lang="en">jump / handbrake</span>
+            <span><kbd>ЛКМ</kbd> <kbd>ПКМ</kbd></span><span lang="ru">стрелять / прицел</span><span lang="en">shoot / aim</span>
+            <span><kbd>M</kbd></span><span lang="ru">карта</span><span lang="en">map</span>
+            <span><kbd>Esc</kbd></span><span lang="ru">пауза, язык, режимы, миссии</span><span lang="en">pause, language, modes, missions</span>
+            <span><kbd>V</kbd> <kbd>B</kbd> <kbd>L</kbd></span><span lang="ru">свободный режим: машины, трамплин, гравитация</span><span lang="en">free mode: cars, ramp, gravity</span>
+            <span><kbd>T</kbd></span><span lang="ru">время суток</span><span lang="en">time of day</span>
+          </div>
+        </details>
+      </div>
+    </article>
+
+    <article class="dossier o rev">
+      <div class="shots">
+        <img src="media/opus-done.jpg" alt="Opus: job done" loading="lazy">
+        <img src="media/opus-drift.jpg" alt="Opus: drift with smoke at night" loading="lazy">
+        <img src="media/opus-busted.jpg" alt="Opus: busted by the SWAT team" loading="lazy">
+      </div>
+      <div>
+        <div class="who">Claude Opus 5.5</div>
+        <h3 class="big outline">Last Light<span class="script">a Vesperra story</span></h3>
+        <p><span lang="ru">Огромный город Весперра на закате. Лучший водитель для побегов возвращается домой на один длинный вечер и одно последнее дело. Пять заданий, гонка на закате, погоня с вертолётом над мостом.</span><span lang="en">Vesperra, a huge city at sunset. The best getaway driver it ever had comes home for one long evening and one last job. Five jobs, a sunset race and a helicopter chase across the bridge.</span></p>
+        <ul class="feats">
+          <li><span lang="ru">Свободный режим: десять машин на цифрах, трамплины, стена из конусов, замедление, телепорт</span><span lang="en">Free mode: ten cars on number keys, ramps, a wall of cones, slow motion, teleports</span></li>
+          <li><span lang="ru">Трейлер 78 секунд прямо в движке игры</span><span lang="en">A 78-second trailer played live in the game engine</span></li>
+          <li><span lang="ru">24 спрятанных камня и живой трафик</span><span lang="en">24 hidden Sunstones and living traffic</span></li>
+        </ul>
+        <div class="btns">
+          <a class="btn o" href="06-trailer/opus/">▶ <span lang="ru">Играть</span><span lang="en">Play</span></a>
+          <a class="btn d" href="06-trailer/opus/?trailer">🎞 <span lang="ru">Трейлер</span><span lang="en">Trailer</span></a>
+        </div>
+        <details class="keys">
+          <summary><span lang="ru">Управление</span><span lang="en">Controls</span></summary>
+          <div class="kgrid">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span lang="ru">ходить / ехать</span><span lang="en">walk / drive</span>
+            <span><kbd>F</kbd> <kbd>Enter</kbd></span><span lang="ru">угнать машину / выйти</span><span lang="en">steal a car / get out</span>
+            <span><kbd>Shift</kbd></span><span lang="ru">бег / нитро</span><span lang="en">sprint / nitro</span>
+            <span><kbd>Space</kbd></span><span lang="ru">прыжок / ручник</span><span lang="en">jump / handbrake</span>
+            <span><kbd>ПКМ</kbd> + <kbd>ЛКМ</kbd></span><span lang="ru">прицелиться и выстрелить</span><span lang="en">aim and shoot</span>
+            <span><kbd>M</kbd></span><span lang="ru">карта</span><span lang="en">map</span>
+            <span><kbd>Esc</kbd></span><span lang="ru">пауза, язык, режимы, графика</span><span lang="en">pause, language, modes, graphics</span>
+            <span><kbd>1</kbd>…<kbd>0</kbd> <kbd>K</kbd> <kbd>T</kbd></span><span lang="ru">свободный режим: машины, трамплин, телепорт</span><span lang="en">free mode: cars, ramp, teleport</span>
+            <span><kbd>R</kbd></span><span lang="ru">поставить машину на колёса</span><span lang="en">flip the car back</span>
+          </div>
+        </details>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="stages" class="stages-band">
+  <div class="wrap">
+    <h2 class="sec-title big outline"><span lang="ru">Шесть этапов</span><span lang="en">Six stages</span></h2>
+    <p class="sec-sub"><span lang="ru">Каждый этап сохранён отдельно, его можно открыть и сравнить. Время — сколько модель работала над этапом, цена — сколько это стоило бы по API. На деле обе работали по подписке, каждая в своей родной среде.</span><span lang="en">Every stage is saved on its own, so you can open and compare them. Time is how long the model worked on the stage; the price is what it would have cost via the API. In reality both ran on a subscription, each in its own native coding agent.</span></p>
+    <div class="stage-list" id="stage-list"></div>
+    <p class="note"><span lang="ru">После шестого этапа Neon получил ещё один короткий промпт: починить чёрные вспышки на экране во время езды (28 минут, только этот баг). Промпт лежит вместе с остальными.</span><span lang="en">After stage 6 Neon got one more short prompt: fix the black flashes over the screen while driving (28 minutes, only that bug). The prompt is with the others.</span></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><div class="v big"><span class="n">4:42</span> <span class="sl">/</span> <span class="o">3:12</span></div><div class="l"><span lang="ru">часов работы: Neon / Opus</span><span lang="en">hours of work: Neon / Opus</span></div></div>
+      <div class="stat"><div class="v big"><span class="n">$56,9</span> <span class="sl">/</span> <span class="o">$61,2</span></div><div class="l"><span lang="ru">стоило бы по API</span><span lang="en">would cost via the API</span></div></div>
+      <div class="stat"><div class="v big cash">$0</div><div class="l"><span lang="ru">заплатил на деле: обе по подписке</span><span lang="en">actually paid: both on a subscription</span></div></div>
+      <div class="stat"><div class="v big">6 × 1</div><div class="l"><span lang="ru">шесть этапов, один промпт на этап</span><span lang="en">six stages, one prompt each</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="score">
+  <div class="wrap">
+    <h2 class="sec-title big outline"><span lang="ru">Счёт</span><span lang="en">The score</span></h2>
+    <p class="sec-sub"><span lang="ru">Оценки автора по раундам в двух частях ролика.</span><span lang="en">The author's calls, round by round, across both parts of the video.</span></p>
+    <div class="score-box" id="score-box">
+      <div class="veil">
+        <div>
+          <div class="big"><span lang="ru">Спойлер!</span><span lang="en">Spoiler!</span></div>
+          <p><span lang="ru">Сначала посмотрите ролик, потом открывайте.</span><span lang="en">Watch the video first, then open.</span></p>
+          <button class="btn y" type="button" id="reveal"><span lang="ru">Показать счёт</span><span lang="en">Show the score</span></button>
+        </div>
+      </div>
+      <div class="rounds">
+        <div class="round">
+          <h5><span lang="ru">Часть 1: этапы 1–3</span><span lang="en">Part 1: stages 1–3</span></h5>
+          <div class="row"><span lang="ru">Город</span><span lang="en">The city</span><span class="w o">Opus</span></div>
+          <div class="row"><span lang="ru">Живой город</span><span lang="en">City life</span><span class="w n">Neon</span></div>
+          <div class="row"><span lang="ru">Игра</span><span lang="en">The game</span><span class="w n">Neon</span></div>
+        </div>
+        <div class="round">
+          <h5><span lang="ru">Часть 2: финальные игры</span><span lang="en">Part 2: the final games</span></h5>
+          <div class="row"><span lang="ru">Сюжетные миссии</span><span lang="en">Story missions</span><span class="w o">Opus</span></div>
+          <div class="row"><span lang="ru">Свободный режим</span><span lang="en">Free mode</span><span class="w o">Opus</span></div>
+          <div class="row"><span lang="ru">Трейлер</span><span lang="en">The trailer</span><span class="w n">Neon</span></div>
+        </div>
+      </div>
+      <div class="total">
+        <div class="big outline"><span style="color:var(--neon)">3</span> : <span style="color:var(--opus)">3</span></div>
+        <div class="passed"><span lang="ru">Как игра — Opus на голову выше</span><span lang="en">As a game, Opus is a head above</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="btns">
+      <a class="btn d" href="https://youtu.be/JVoZYqQu85Y" target="_blank" rel="noopener">🎬 <span lang="ru">Часть 1</span><span lang="en">Part 1</span></a>
+      <a class="btn d" href="https://www.youtube.com/channel/UCJMCgUCHQmJoG0y63TNY_IA" target="_blank" rel="noopener">▶ YouTube</a>
+      <a class="btn d" href="https://t.me/kostik_neuro" target="_blank" rel="noopener">✈ Telegram</a>
+      <a class="btn d" href="https://github.com/KostiKoNeuro/neon-vs-opus-gta/tree/main/prompts">📜 <span lang="ru">Все промпты</span><span lang="en">All prompts</span></a>
+    </div>
+    <p><span lang="ru">Город, жизнь, эффекты и звук обе модели сгенерировали кодом. С четвёртого этапа машины, люди и уличные предметы — готовые модели под лицензией CC0, источники в</span><span lang="en">Both models generated the city, its life, the effects and the sound in code. Since stage 4 the cars, people and street props are ready-made CC0 models, sources in</span> <a href="https://github.com/KostiKoNeuro/neon-vs-opus-gta/blob/main/06-trailer/neon/CREDITS.md">CREDITS (Neon)</a> · <a href="https://github.com/KostiKoNeuro/neon-vs-opus-gta/blob/main/06-trailer/opus/CREDITS.md">CREDITS (Opus)</a>. three.js — CDN.</p>
+    <p><span lang="ru">Это фанатские игры-эксперименты, а не продукция Rockstar Games: «GTA» здесь — только описание жанра.</span><span lang="en">These are fan-made experiments, not affiliated with Rockstar Games; "GTA" here only describes the genre.</span></p>
+  </div>
+</footer>
+
+<script>
+const STAGES = [
+  ["01-city",    {ru:"Город", en:"The city"},            {ru:"постройка с нуля", en:"built from scratch"},                         ["35:31", 6.7],  ["37:07", 10.2]],
+  ["02-life",    {ru:"Жизнь", en:"City life"},           {ru:"люди, машины, день и ночь", en:"people, traffic, day and night"},     ["80:47", 10.0], ["23:39", 7.2]],
+  ["03-game",    {ru:"Игра", en:"The game"},             {ru:"криминальный экшен", en:"the crime game"},                           ["35:29", 7.5],  ["33:36", 8.6]],
+  ["04-patch",   {ru:"Правки", en:"The patch"},          {ru:"модели, камера, вождение, свободный режим", en:"models, camera, driving, free mode"}, ["50:52", 13.6], ["39:02", 17.9]],
+  ["05-patch2",  {ru:"Карта и язык", en:"Map & Russian"}, {ru:"миникарта, карта, русский язык", en:"minimap, full map, Russian"}, ["31:00", 6.7],  ["26:14", 8.0]],
+  ["06-trailer", {ru:"Трейлер", en:"The trailer"},       {ru:"ролик внутри игры", en:"a trailer inside the game"},                  ["48:18", 12.4], ["32:39", 9.3]],
+];
+const PROMPTS = {
+  "01-city": ["01-city-prompt.md"], "02-life": ["02-life-prompt.md"], "03-game": ["03-game-prompt.md"],
+  "04-patch": ["04-patch-prompt-neon.md", "04-patch-prompt-opus.md"], "05-patch2": ["05-patch2-prompt-neon.md", "05-patch2-prompt.md"],
+  "06-trailer": ["06-trailer-prompt.md", "06b-bugfix-neon.md"],
+};
+const L = (o) => `<span lang="ru">${o.ru}</span><span lang="en">${o.en}</span>`;
+const money = (v) => `<span lang="ru">$${v.toFixed(1).replace(".", ",")}</span><span lang="en">$${v.toFixed(1)}</span>`;
+const list = document.getElementById("stage-list");
+STAGES.forEach(([dir, title, note, n, o], i) => {
+  const el = document.createElement("div");
+  el.className = "stage";
+  const pl = PROMPTS[dir].map((f, k) => `<a href="https://github.com/KostiKoNeuro/neon-vs-opus-gta/blob/main/prompts/${f}">${PROMPTS[dir].length > 1 ? (k ? (dir === "06-trailer" ? "bugfix" : "opus") : (dir === "06-trailer" ? "prompt" : "neon")) : "prompt"}</a>`).join(" · ");
+  el.innerHTML = `
+    <div class="num big">${i + 1}</div>
+    <div><h4>${L(title)}</h4><div class="what">${L(note)} · ${pl}</div></div>
+    <a class="play n" href="${dir}/neon/"><b>Neon ▶</b><span>${n[0]} · ${money(n[1])}</span></a>
+    <a class="play o" href="${dir}/opus/"><b>Opus ▶</b><span>${o[0]} · ${money(o[1])}</span></a>`;
+  list.appendChild(el);
+});
+
+function setLang(l) {
+  document.documentElement.dataset.lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.set === l));
+  try { localStorage.setItem("nvo-lang", l); } catch (e) {}
+}
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
+let saved = null;
+try { saved = localStorage.getItem("nvo-lang"); } catch (e) {}
+setLang(saved || ((navigator.language || "ru").toLowerCase().startsWith("ru") ? "ru" : "en"));
+
+document.getElementById("reveal").addEventListener("click", () => document.getElementById("score-box").classList.add("open"));
+</script>
+</body>
+</html>

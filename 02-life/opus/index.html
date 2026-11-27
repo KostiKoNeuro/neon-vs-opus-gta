@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesperra — City of the Long Evening</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1f2e; }
+  canvas { display: block; outline: none; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; color: #fff7ec; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 30% 80%, #f2a65a 0%, #b85a6a 35%, #3b2a52 75%, #1c1730 100%); z-index: 10; transition: opacity 1.2s ease; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading .t { font-family: Georgia, "Times New Roman", serif; font-size: clamp(40px, 8vw, 92px); letter-spacing: 0.32em; font-weight: 400; margin-right: -0.32em; text-shadow: 0 4px 30px rgba(80,20,40,.5); }
+  #loading .s { font-family: Georgia, serif; font-style: italic; opacity: .85; margin-top: 6px; letter-spacing: .08em; }
+  #loadstep { margin-top: 28px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
+  #hud { position: fixed; inset: 0; pointer-events: none; transition: opacity .4s; }
+  #hud.hidden { opacity: 0; }
+  #title { position: absolute; left: 28px; top: 22px; text-shadow: 0 2px 14px rgba(40,10,30,.55); }
+  #title .name { font-family: Georgia, "Times New Roman", serif; font-size: 34px; letter-spacing: .36em; }
+  #title .sub { font-family: Georgia, serif; font-style: italic; font-size: 14px; opacity: .85; letter-spacing: .06em; margin-top: 2px; }
+  #district { position: absolute; left: 28px; top: 92px; opacity: 0; transform: translateY(6px); transition: opacity .8s, transform .8s; text-shadow: 0 2px 10px rgba(40,10,30,.6); }
+  #district.show { opacity: 1; transform: none; }
+  #district b { display: block; font-weight: 600; font-size: 13px; letter-spacing: .28em; text-transform: uppercase; color: #ffd9a8; }
+  #district span { font-size: 12px; opacity: .75; letter-spacing: .05em; }
+  #help { position: absolute; left: 20px; bottom: 18px; pointer-events: auto; background: rgba(28,20,40,.42); backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,220,180,.18); border-radius: 10px; padding: 10px 14px; font-size: 12px; line-height: 1.65; max-width: 330px; }
+  #help .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  #help [data-mode] { cursor: pointer; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255,220,180,.3); opacity: .8; }
+  #help [data-mode].on { background: rgba(255,190,120,.28); opacity: 1; border-color: rgba(255,210,160,.7); }
+  #help .more { transition: opacity .5s, max-height .5s; max-height: 240px; overflow: hidden; }
+  #help.compact .more { max-height: 0; opacity: 0; }
+  #help.compact:hover .more { max-height: 240px; opacity: 1; }
+  #help .tip { display: none; opacity: .7; font-size: 11px; }
+  #help.compact .tip { display: block; }
+  #help.compact:hover .tip { display: none; }
+  kbd { font-family: inherit; font-size: 11px; background: rgba(255,255,255,.14); border-radius: 4px; padding: 0 5px; }
+  #mode { position: absolute; right: 22px; top: 24px; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; opacity: .85; text-shadow: 0 2px 10px rgba(40,10,30,.6); }
+  #clock { position: absolute; right: 22px; top: 44px; font-family: Georgia, serif; font-size: 26px; letter-spacing: .08em; text-shadow: 0 2px 12px rgba(20,10,30,.7); font-variant-numeric: tabular-nums; }
+  #timeflash { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); font-family: Georgia, serif; font-size: 22px; letter-spacing: .1em; opacity: 0; text-shadow: 0 2px 14px rgba(20,10,30,.8); }
+  #timeflash.show { animation: tf 2.2s ease forwards; }
+  @keyframes tf { 0% { opacity: 0; } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+  #fps { position: absolute; right: 22px; bottom: 16px; font-size: 11px; opacity: .55; font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { #title .name { font-size: 24px; } #help { max-width: calc(100vw - 72px); } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="loading"><div class="t">VESPERRA</div><div class="s">city of the long evening</div><div id="loadstep">Waking up…</div></div>
+<div id="hud">
+  <div id="title"><div class="name">VESPERRA</div><div class="sub">city of the long evening</div></div>
+  <div id="district"></div>
+  <div id="mode"></div>
+  <div id="clock"></div>
+  <div id="timeflash"></div>
+  <div id="help">
+    <div class="row"><span data-mode="tour">1 Tour</span><span data-mode="orbit">2 Orbit</span><span data-mode="fly">3 Fly</span><span data-mode="walk">4 Street</span></div>
+    <div class="tip">hover for controls · <kbd>H</kbd> hides the HUD</div>
+    <div class="more">
+    <div><b>Orbit</b>: drag to rotate, right-drag to pan, wheel to zoom</div>
+    <div><b>Fly / Street</b>: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move, click &amp; mouse to look, <kbd>Shift</kbd> faster, <kbd>E</kbd>/<kbd>Q</kbd> up/down, wheel = fly speed</div>
+    <div><b>Time</b>: <kbd>N</kbd> next time of day, <kbd>[</kbd> <kbd>]</kbd> one hour back / forward, <kbd>P</kbd> pause the clock</div>
+    <div><kbd>T</kbd> tour · <kbd>O</kbd> orbit · <kbd>F</kbd> fly · <kbd>G</kbd> street · <kbd>H</kbd> hide HUD · <kbd>M</kbd> sound</div>
+    </div>
+  </div>
+  <div id="fps"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

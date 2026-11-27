@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solmara — The Sun-Terraced Harbor City</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1d2d3e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(160deg, #1b3854 0%, #3d627d 52%, #c98f68 100%);
+      color: #fdf6ea;
+      transition: opacity 0.45s ease;
+    }
+    #loading-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #loading-overlay h1 {
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+    }
+    #loading-overlay p {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.82;
+    }
+
+    #solmara-hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.3s ease;
+    }
+    #solmara-hud.hud-hidden {
+      opacity: 0;
+    }
+
+    .hud-title-card {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: rgba(16, 26, 36, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 232, 198, 0.18);
+      color: #fbf4e8;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .hud-city-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hud-city-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #fff6e5;
+    }
+    .hud-mode-pill {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(242, 181, 68, 0.22);
+      border: 1px solid rgba(242, 181, 68, 0.48);
+      color: #ffd98a;
+    }
+    .hud-district {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: rgba(247, 235, 217, 0.8);
+      letter-spacing: 0.03em;
+    }
+
+    .hud-controls-bar {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(16, 26, 36, 0.54);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 232, 198, 0.15);
+      color: rgba(248, 240, 228, 0.82);
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    .hud-controls-bar b {
+      color: #ffd98a;
+      font-weight: 600;
+      margin-right: 3px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loading-overlay">
+    <h1>SOLMARA</h1>
+    <p>Building the sun-terraced harbor city…</p>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
