@@ -3,7 +3,7 @@
 Two AI models got the same six-stage job: build a 3D city in the browser from scratch, bring it to life, turn it into a crime game, patch it after a player's complaints, add a map and Russian, and cut a trailer inside the game. One prompt per stage, no hints, and each model keeps building on its own project.
 
 **▶ Play in your browser:** https://kostikoneuro.github.io/neon-vs-opus-gta/
-**🎬 Video (Russian):** [part 1](https://youtu.be/JVoZYqQu85Y) · part 2 (link after release)
+**🎬 Video (Russian):** [part 1](https://youtu.be/JVoZYqQu85Y) · [part 2](https://youtu.be/9x-t-vwGkB0)
 **💬 Telegram:** https://t.me/kostik_neuro
 
 > Русский: обе игры и каждый из шести этапов открываются прямо в браузере по ссылке выше (нужен компьютер с клавиатурой). Промпты в папке [`prompts/`](prompts/), русские карточки промптов — файлы `*-prompt-card.ru.md`.
